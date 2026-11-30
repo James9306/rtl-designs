@@ -2,7 +2,7 @@
 
 module async_fifo #(
 	parameter DATA_WIDTH = 8,
-	parameter DEPTH = 16
+	parameter DEPTH      = 16
 )(
 	input  logic                  i_wr_clk,
 	input  logic                  i_rst, // synchronous to write clock
@@ -30,10 +30,15 @@ module async_fifo #(
 	logic [ADDR_WIDTH:0] rd_ptr, rd_ptr_gray;
 	logic [DATA_WIDTH-1:0] mem [DEPTH];
 	
-	// 2-FF Read clock domain reset 
-	always_ff @(posedge i_rd_clk) begin 
-		rd_rst_meta <= i_rst;
-		rd_rst_sync <= rd_rst_meta;
+	// 2-FF Read clock domain reset (async assert, sync deassert)
+	always_ff @(posedge i_rd_clk or posedge i_rst) begin
+		if (i_rst) begin
+			rd_rst_meta <= 1;
+			rd_rst_sync <= 1;
+		end else begin 
+			rd_rst_meta <= 0;
+			rd_rst_sync <= rd_rst_meta;
+		end
 	end
 	
 	// 2-FF to sync wr_ptr to rd domain 
@@ -43,7 +48,7 @@ module async_fifo #(
 			wr_ptr_gray_sync <= 0;
 		end else begin 
 			wr_ptr_gray_meta <= wr_ptr_gray;
-			wr_ptr_gray_sync <= wr_ptr_gray_meta ;
+			wr_ptr_gray_sync <= wr_ptr_gray_meta;
 		end
 	end
 	
@@ -53,8 +58,8 @@ module async_fifo #(
 			rd_ptr_gray_meta <= 0;
 			rd_ptr_gray_sync <= 0;
 		end else begin 
-			rd_ptr_gray_meta  <= rd_ptr_gray;
-			rd_ptr_gray_sync <= rd_ptr_gray_meta  ;
+			rd_ptr_gray_meta <= rd_ptr_gray;
+			rd_ptr_gray_sync <= rd_ptr_gray_meta;
 		end
 	end
 	
@@ -84,22 +89,21 @@ module async_fifo #(
 	end
 	
 	assign o_empty = (rd_ptr_gray == wr_ptr_gray_sync);
-	assign o_full = (wr_ptr_gray == {
-								~rd_ptr_gray_sync[ADDR_WIDTH:ADDR_WIDTH-1],
-						     rd_ptr_gray_sync[ADDR_WIDTH-2:0]});
+	assign o_full  = (wr_ptr_gray == {~rd_ptr_gray_sync[ADDR_WIDTH:ADDR_WIDTH-1],
+						     		   rd_ptr_gray_sync[ADDR_WIDTH-2:0]});
 	
 	b2g_convertor #(
 		.WIDTH(ADDR_WIDTH+1)
 	) wr_ptr_gray_inst (
-			.i_bin(wr_ptr),
-			.o_gray(wr_ptr_gray)
+		.i_bin (wr_ptr),
+		.o_gray(wr_ptr_gray)
 	);
 	
 	b2g_convertor #(
 		.WIDTH(ADDR_WIDTH+1)
 	) rd_ptr_gray_inst (
-			.i_bin(rd_ptr),
-			.o_gray(rd_ptr_gray)
+		.i_bin (rd_ptr),
+		.o_gray(rd_ptr_gray)
 	);
 	
 	
