@@ -17,14 +17,14 @@ module async_fifo #(
 
 	localparam ADDR_WIDTH = $clog2(DEPTH);
 	
-	(* ASYNC_REG == "True" *) logic rd_rst_meta;
-	(* ASYNC_REG == "True" *) logic rd_rst_sync;
+	(* ASYNC_REG = "True" *) logic rd_rst_meta;
+	(* ASYNC_REG = "True" *) logic rd_rst_sync;
 	
-	(* ASYNC_REG == "True" *) logic [ADDR_WIDTH:0] wr_ptr_gray_meta;
-	(* ASYNC_REG == "True" *) logic [ADDR_WIDTH:0] wr_ptr_gray_sync;
+	(* ASYNC_REG = "True" *) logic [ADDR_WIDTH:0] wr_ptr_gray_meta;
+	(* ASYNC_REG = "True" *) logic [ADDR_WIDTH:0] wr_ptr_gray_sync;
 	
-	(* ASYNC_REG == "True" *) logic [ADDR_WIDTH:0] rd_ptr_gray_meta;
-	(* ASYNC_REG == "True" *) logic [ADDR_WIDTH:0] rd_ptr_gray_sync;
+	(* ASYNC_REG = "True" *) logic [ADDR_WIDTH:0] rd_ptr_gray_meta;
+	(* ASYNC_REG = "True" *) logic [ADDR_WIDTH:0] rd_ptr_gray_sync;
 	
 	logic [ADDR_WIDTH:0] wr_ptr, wr_ptr_gray;
 	logic [ADDR_WIDTH:0] rd_ptr, rd_ptr_gray;
@@ -106,5 +106,5 @@ module async_fifo #(
 		.o_gray(rd_ptr_gray)
 	);
 	
-	
+endmodule	
 	
