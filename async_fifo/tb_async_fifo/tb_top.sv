@@ -33,21 +33,17 @@ module tb_top;
     initial begin
         i_wr_clk = 1'b0;
         i_rd_clk = 1'b0;
-        aif.i_rst = 1;
-        aif.i_wr_en = 0;
-        aif.i_wr_data = 0;
-        aif.i_rd_en = 0;
         $display("Reset asserted");
 
-        repeat (5) @(posedge i_wr_clk);
-        aif.i_rst = 0;
+        repeat (5) @(aif.cb_wr);
+        aif.cb_wr.i_rst <= 0;
         $display("Reset deasserted");
 
         // Test sequence
-        repeat (2) @(posedge i_wr_clk);
-        repeat (2) @(posedge i_rd_clk);
+        repeat (2) @(aif.cb_wr);
+        repeat (2) @(aif.cb_rd);
 
-        if (aif.o_empty == 1 && aif.o_full == 0) begin
+        if (aif.cb_rd.o_empty == 1 && aif.cb_wr.o_full == 0) begin
             $display("PASS: fifo empty after reset");
         end else begin
             $error("FAIL: FIFO flags incorrect after reset");
